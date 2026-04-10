@@ -1,0 +1,36 @@
+function verificarBancos() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  
+  // CREAR PESTAÑAS SI NO EXISTEN
+  var sheets = ss.getSheets();
+  var sheetNames = sheets.map(s => s.getName());
+  
+  if (!sheetNames.includes('Transacciones')) {
+    var trans = ss.insertSheet('Transacciones');
+    trans.getRange('A1:F1').setValues([['Fecha','Emprendedor','Monto','Banco','Estado','Centro']]);
+  }
+  
+  if (!sheetNames.includes('Dashboard')) {
+    var dash = ss.insertSheet('Dashboard');
+    dash.getRange('A1:B1').setValues([['Centro','Ingresos']]);
+  }
+  
+  // AGREGAR PAGO
+  var transSheet = ss.getSheetByName('Transacciones');
+  var fecha = new Date().toLocaleDateString('es-CL');
+  transSheet.appendRow([fecha, 'Paty', 50000, 'Itaú', '✓ Puerta del Mar', 'Puerta del Mar']);
+  
+  // DASHBOARD SIMPLE
+  var dashSheet = ss.getSheetByName('Dashboard');
+  var total = transSheet.getLastRow() - 1;  // Filas datos
+  dashSheet.getRange('A2:B2').setValues([['TOTAL INGRESOS', total * 50000]]);
+  
+  SpreadsheetApp.getUi().alert('✅ ¡ÉXITO!\\nNueva fila Transacciones\\nDashboard: $' + (total * 50000));
+}
+
+function onOpen() {
+  var ui = SpreadsheetApp.getUi();
+  ui.createMenu('🚀 Expo')
+    .addItem('🔄 Verificar Bancos', 'verificarBancos')
+    .addToUi();
+}
